@@ -1,3 +1,4 @@
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 import React, { useMemo, useEffect } from 'react';
 import classNames from 'clsx';
 import sdk from '@farcaster/miniapp-sdk';
@@ -164,7 +165,8 @@ export const FeedPodiumDetailModal: React.FC<
 
   const isPending =
     isClaimingPodium || isBuyingPodium || isApproving || isConfirming;
-  const isButtonDisabled = isPending || isOwned || isNotMintable || hasSucceeded;
+  const closedSeason = useSeasonClosed();
+  const isButtonDisabled = closedSeason || isPending || isOwned || isNotMintable || hasSucceeded;
 
   const getButtonText = (): string => {
     // Show success state first if transaction just succeeded
@@ -478,7 +480,7 @@ export const FeedPodiumDetailModal: React.FC<
                 size={14}
                 className={styles.actionButtonText}
               >
-                {getButtonText()}
+                {(closedSeason ? 'Season closed' : getButtonText())}
               </Typography>
             )}
           </button>

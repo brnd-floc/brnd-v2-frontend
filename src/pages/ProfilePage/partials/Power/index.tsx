@@ -1,3 +1,4 @@
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 // Dependencies
 import React, { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -45,6 +46,7 @@ interface Level {
 }
 
 const Power: React.FC = () => {
+  const closedSeason = useSeasonClosed();
   const [levels, setLevels] = useState<Level[]>([]);
   const [isLevelingUp, setIsLevelingUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -405,6 +407,7 @@ const Power: React.FC = () => {
   };
 
   const renderActionButton = (level: Level) => {
+    if (closedSeason) return null;
     // Use shared context level (includes optimistic updates)
     const userCurrentLevel = getDisplayLevel();
     const isNextLevel = level.id === userCurrentLevel + 1;

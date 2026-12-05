@@ -1,5 +1,5 @@
 // Dependencies
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 // Pages
 import NotFoundPage from '../pages/NotFoundPage';
@@ -19,6 +19,9 @@ import LoginPage from '@/pages/LoginPage';
 import AdminPage from '@/pages/AdminPage';
 import AirdropPage from '@/pages/AirdropPage';
 import StakePage from '@/pages/StakePage';
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
+
+const SeasonVote = () => useSeasonClosed() ? <Navigate to="/podium" replace /> : <VotePage />;
 
 /**
  * Router configuration for Farcaster miniapp.
@@ -56,7 +59,7 @@ export const router = createBrowserRouter([
         element: <BrandPage />,
       },
       { path: '/welcome', element: <WelcomePage /> },
-      { path: '/vote/:unixDate?', element: <VotePage /> },
+      { path: '/vote/:unixDate?', element: <SeasonVote /> },
       { path: '/podium', element: <PodiumPage /> },
       { path: '/claimed', element: <ClaimedPage /> },
       {

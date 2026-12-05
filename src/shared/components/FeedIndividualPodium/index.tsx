@@ -1,3 +1,4 @@
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 import React, { useMemo } from 'react';
 import classNames from 'clsx';
 import styles from './FeedIndividualPodium.module.scss';
@@ -207,7 +208,8 @@ const FeedIndividualPodium: React.FC<IndividualPodiumProps> = ({
     return styles.mintButton;
   };
 
-  const isButtonDisabled =
+  const closedSeason = useSeasonClosed();
+  const isButtonDisabled = closedSeason ||
     isPending || isOwned || isNotMintable || hasSucceeded;
 
   const podiumBrands = [
@@ -408,7 +410,7 @@ const FeedIndividualPodium: React.FC<IndividualPodiumProps> = ({
             size={14}
             className={styles.actionButtonText}
           >
-            {isPending ? getMintingMessage() : getButtonText()}
+            {isPending ? getMintingMessage() : (closedSeason ? 'Season closed' : getButtonText())}
           </Typography>
         </button>
       </div>
