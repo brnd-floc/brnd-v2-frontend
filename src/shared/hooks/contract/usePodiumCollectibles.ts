@@ -1,3 +1,4 @@
+import { seasonClosed, SEASON_CLOSED_MESSAGE } from '@/shared/utils/seasonClosure';
 // src/shared/hooks/contract/usePodiumCollectibles.ts
 import { useState, useCallback, useEffect, useRef } from 'react';
 import {
@@ -348,6 +349,7 @@ export const usePodiumCollectibles = (
   // Claim a new podium (first mint) - requires signature
   const claimPodium = useCallback(
     async (brandIds: [number, number, number]) => {
+      if (seasonClosed()) { setError(SEASON_CLOSED_MESSAGE); return; }
       console.log('🏆 [ClaimPodium] Starting claim flow', { brandIds });
       setError(null);
       setIsFetchingSignature(true);
@@ -467,6 +469,7 @@ export const usePodiumCollectibles = (
   // Buy an existing podium - NO signature required
   const buyPodium = useCallback(
     async (tokenId: number) => {
+      if (seasonClosed()) { setError(SEASON_CLOSED_MESSAGE); return; }
       console.log('💰 [BuyPodium] Starting buy flow', { tokenId });
       setError(null);
       await switchToBase();

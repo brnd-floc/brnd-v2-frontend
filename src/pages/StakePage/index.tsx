@@ -6,10 +6,13 @@ import styles from './StakePage.module.scss';
 import Typography from '@/shared/components/Typography';
 import Button from '@/shared/components/Button';
 import sdk from '@farcaster/miniapp-sdk';
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 
 export default function StakePage() {
+  const closed = useSeasonClosed();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'stake' | 'withdraw'>('stake');
+  const [activeTab, setActiveTab] = useState<'stake' | 'withdraw'>(closed ? 'withdraw' : 'stake');
+  useEffect(() => { if (closed) setActiveTab('withdraw'); }, [closed]);
   const [stakeAmount, setStakeAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
@@ -178,6 +181,7 @@ export default function StakePage() {
   ]);
 
   const handleStake = () => {
+    if (closed) return;
     // Check if wallet is connected first
     if (!isConnected) {
       handleConnectWallet();
@@ -396,7 +400,7 @@ export default function StakePage() {
               className={`${styles.tab} ${
                 activeTab === 'stake' ? styles.tabActive : ''
               }`}
-              disabled={isPending || isConfirming}
+              disabled={closed || isPending || isConfirming}
             >
               STAKE
             </button>

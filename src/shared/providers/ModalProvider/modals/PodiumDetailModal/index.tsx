@@ -1,3 +1,4 @@
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 import React, { useState, useEffect, useRef } from 'react';
 import classNames from 'clsx';
 import { motion } from 'framer-motion';
@@ -158,7 +159,8 @@ export const PodiumDetailModal: React.FC<
 
   const isPending =
     isClaimingPodium || isBuyingPodium || isApproving || isConfirming;
-  const isButtonDisabled = isPending || isOwned || isNotMintable;
+  const closedSeason = useSeasonClosed();
+  const isButtonDisabled = closedSeason || isPending || isOwned || isNotMintable;
 
   const getButtonText = (): string => {
     if (canMint) return 'Mint Now';
@@ -769,7 +771,7 @@ export const PodiumDetailModal: React.FC<
                 {getLoadingText()}
               </>
             ) : (
-              getButtonText()
+              closedSeason ? 'Season closed' : getButtonText()
             )}
           </button>
         </div>

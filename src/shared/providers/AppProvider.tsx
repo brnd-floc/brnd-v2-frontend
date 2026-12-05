@@ -16,6 +16,7 @@ import { BrandRankingsProvider } from '../contexts/BrandRankingsContext';
 
 // Components
 import NotificationPrompt from '@/shared/components/NotificationPrompt';
+import { useSeasonClosed, SEASON_CLOSED_MESSAGE } from '@/shared/utils/seasonClosure';
 
 // Farcaster Miniapp Init
 import sdk from '@farcaster/miniapp-sdk';
@@ -85,6 +86,7 @@ export const AuthContext = createContext<AuthContextData>({
  * miniapps have implicit authentication through the platform.
  */
 export function AppProvider(): JSX.Element {
+  const closed = useSeasonClosed();
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string>();
   const [miniappContext, setMiniappContext] =
@@ -340,7 +342,7 @@ export function AppProvider(): JSX.Element {
           <BottomSheetProvider>
             <ModalProvider>
               {/* Add miniapp prompt overlay - shown on app load if needed */}
-              {showAddMiniappPrompt && userFid && (
+              {!closed && showAddMiniappPrompt && userFid && (
                 <div
                   style={{
                     position: 'fixed',
@@ -363,6 +365,7 @@ export function AppProvider(): JSX.Element {
                   />
                 </div>
               )}
+              {closed && <div role="status" style={{ padding: '10px 16px', textAlign: 'center', background: '#222', color: '#fff', fontSize: 13 }}>{SEASON_CLOSED_MESSAGE} View your profile to withdraw staking.</div>}
               <Outlet />
             </ModalProvider>
           </BottomSheetProvider>

@@ -1,3 +1,4 @@
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 import React, { useMemo } from 'react';
 import classNames from 'clsx';
 import styles from './IndividualPodium.module.scss';
@@ -256,7 +257,8 @@ const IndividualPodium: React.FC<IndividualPodiumProps> = ({
     return styles.mintButton;
   };
 
-  const isButtonDisabled = isPending || isOwned || isNotMintable || hasSucceeded;
+  const closedSeason = useSeasonClosed();
+  const isButtonDisabled = closedSeason || isPending || isOwned || isNotMintable || hasSucceeded;
 
   // Memoize time ago calculation
   const timeAgo = useMemo(() => getTimeAgo(podium?.date), [podium?.date]);
@@ -398,7 +400,7 @@ const IndividualPodium: React.FC<IndividualPodiumProps> = ({
                   lineHeight={isPending ? 13 : 18}
                   className={styles.actionButtonText}
                 >
-                  {isPending ? getMintingMessage() : getButtonText()}
+                  {isPending ? getMintingMessage() : (closedSeason ? 'Season closed' : getButtonText())}
                 </Typography>
               </button>
             </div>

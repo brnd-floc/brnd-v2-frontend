@@ -17,10 +17,12 @@ import LeadersIcon from '@/assets/icons/user-icon.svg?react';
 import Typography from '../Typography';
 
 import sdk from '@farcaster/miniapp-sdk';
+import { useSeasonClosed } from '@/shared/utils/seasonClosure';
 
 interface NavigationBarProps {}
 
 const NavigationBar: React.FC<NavigationBarProps> = () => {
+  const closed = useSeasonClosed();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -107,7 +109,7 @@ const NavigationBar: React.FC<NavigationBarProps> = () => {
       </button>
 
       {/* Create Tab */}
-      <button
+      {!closed && <button
         className={classNames(styles.tab, {
           [styles.active]: isActive('/vote'),
         })}
@@ -121,7 +123,7 @@ const NavigationBar: React.FC<NavigationBarProps> = () => {
         <Typography size={10} weight="medium" className={styles.label}>
           Create
         </Typography>
-      </button>
+      </button>}
 
       {/* Ranking Tab */}
       <button

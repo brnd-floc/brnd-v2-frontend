@@ -1,3 +1,4 @@
+import { seasonClosed, SEASON_CLOSED_MESSAGE } from '@/shared/utils/seasonClosure';
 import { formatUnits } from 'viem';
 import {
   BRND_SEASON_2_CONFIG,
@@ -125,6 +126,10 @@ export const createOnchainWriteRunner =
       run,
     }: OnchainWriteRunParams): Promise<number | null> => {
       const operationToken = startOperationToken();
+      if (seasonClosed()) {
+        handleOnchainOperationFailure({ operationToken, errorValue: new Error(SEASON_CLOSED_MESSAGE), fallbackMessage: SEASON_CLOSED_MESSAGE, action, includeErrorMeta });
+        return null;
+      }
       await prepareOnchainOperation();
 
       const currentUserFid = requireAuthorizedUserFid ? getAuthorizedUserFid() : null;
@@ -170,6 +175,7 @@ export const runVoteOperation = async ({
   setError,
   voteFallbackMessage,
 }: RunVoteOperationParams): Promise<void> => {
+  if (seasonClosed()) { setError(SEASON_CLOSED_MESSAGE); return; }
   const operationToken = startOperationToken();
   await prepareOnchainOperation();
 
@@ -259,6 +265,7 @@ export const runBrandMutationOperation = async ({
   setOperationLast,
   logStoriesError,
 }: BrandMutationOperationParams): Promise<unknown> => {
+  if (seasonClosed()) throw new Error(SEASON_CLOSED_MESSAGE);
   setError(null);
   await switchToBase();
   ensureConnectedWalletForBrandMutation();
@@ -345,6 +352,7 @@ export const buildVoteWriters = ({
     brandIds: [number, number, number],
     authData: string
   ): Promise<void> => {
+    if (seasonClosed()) throw new Error(SEASON_CLOSED_MESSAGE);
     setOperationLast('vote');
     await writeContract({
       address: BRND_SEASON_2_CONFIG.CONTRACT,
@@ -359,6 +367,7 @@ export const buildVoteWriters = ({
     brandIds: [number, number, number],
     authData: string
   ): Promise<void> => {
+    if (seasonClosed()) throw new Error(SEASON_CLOSED_MESSAGE);
     setPendingVoteBrandIds(brandIds);
     setPendingVoteAuthData(authData);
     setOperationLast('approve');
